@@ -14,17 +14,30 @@ import { COURSES_QUERY, STATS_QUERY, TESTIMONIALS_QUERY } from "@/sanity/lib/que
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [courses, stats, testimonials] = await Promise.all([
-    sanityFetch<any[]>({ query: COURSES_QUERY, tags: ["course"], revalidate: 0 }),
-    sanityFetch<any[]>({ query: STATS_QUERY, tags: ["stat"], revalidate: 0 }),
-    sanityFetch<any[]>({ query: TESTIMONIALS_QUERY, tags: ["testimonial"], revalidate: 0 }),
-  ]);
+  let courses: any[] = [];
+  let stats: any[] = [];
+  let testimonials: any[] = [];
 
-  console.log("Sanity data:", {
-    coursesCount: courses?.length,
-    statsCount: stats?.length,
-    testimonialsCount: testimonials?.length,
-  });
+  try {
+    const [fetchedCourses, fetchedStats, fetchedTestimonials] = await Promise.all([
+      sanityFetch<any[]>({ query: COURSES_QUERY, tags: ["course"], revalidate: 0 }),
+      sanityFetch<any[]>({ query: STATS_QUERY, tags: ["stat"], revalidate: 0 }),
+      sanityFetch<any[]>({ query: TESTIMONIALS_QUERY, tags: ["testimonial"], revalidate: 0 }),
+    ]);
+    
+    courses = fetchedCourses || [];
+    stats = fetchedStats || [];
+    testimonials = fetchedTestimonials || [];
+
+    console.log("Sanity data loaded:", {
+      coursesCount: courses.length,
+      statsCount: stats.length,
+      testimonialsCount: testimonials.length,
+    });
+  } catch (error) {
+    console.error("Error fetching Sanity data for homepage:", error);
+    // Continue with empty arrays if Sanity fails, so the UI doesn't crash 500
+  }
 
   return (
     <>

@@ -55,8 +55,9 @@ export interface FeatureItem {
   list: string[];
   btnColor: string;
   arrowColor: string;
-  image: StaticImageData;
+  image: StaticImageData | string;
 }
+
 
 export interface FeaturesProps {
   featureData: FeatureItem[];

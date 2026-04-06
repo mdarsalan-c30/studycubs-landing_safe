@@ -20,10 +20,17 @@ const Features: React.FC<FeaturesProps> = ({ featureData }) => {
             className="p-6 bg-[#F3F5F5] flex flex-col items-center text-center"
           >
             <div
-              className={`w-16 h-16 ${item.iconBg} flex items-center justify-center rounded-full mb-4`}
+              className={`w-16 h-16 ${item.iconBg} flex items-center justify-center rounded-full mb-4 overflow-hidden`}
             >
-              <Image src={item.image} alt="icon" width={30} height={30} />
+              <Image 
+                src={item.image || "/placeholder-icon.png"} 
+                alt={item.level || "icon"} 
+                width={60} 
+                height={60} 
+                className="object-contain p-2"
+              />
             </div>
+
 
             <h3 className="text-xl font-semibold mb-4">{item.level}</h3>
 

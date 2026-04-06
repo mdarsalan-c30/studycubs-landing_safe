@@ -1,11 +1,11 @@
 import Image from "next/image";
-import HeroBG from "../assets/images/HeroBG.webp";
+import HeroBG from "@/assets/images/HeroBG.webp";
 import BookFreeTrialButton from "./BookFreeTrialButton";
-import BlueShape from "../assets/images/BlueShape.webp";
-import YellowShape from "../assets/images/YellowShape.webp";
-import Boy from "../assets/images/boy.webp";
-import Girl from "../assets/images/girl.webp";
-import Students from "../assets/images/students.webp";
+import BlueShape from "@/assets/images/BlueShape.webp";
+import YellowShape from "@/assets/images/YellowShape.webp";
+import Boy from "@/assets/images/boy.webp";
+import Girl from "@/assets/images/girl.webp";
+import Students from "@/assets/images/students.webp";
 
 const Hero = () => {
   return (
@@ -24,10 +24,10 @@ const Hero = () => {
         {/* Text Content */}
         <div className="md:w-1/2 text-center relative top-[50px] md:top-0 md:text-left">
           <h1 className="font-Batangas md:w-[450px] text-2xl text-[#17254E] md:text-5xl font-bold leading-[1.3]">
-            India&apos;s Best Public Speaking Platform
+            Online Public Speaking Classes for Kids | India&apos;s #1 Platform
           </h1>
           <p className="mt-4 text-md md:text-md font-inter">
-            Empowering students with essential communication skills. Master the art of oratory with our specialized 1:3 mentor-student ratio and personalized coaching at StudyCubs!
+            Master the art of communication with our specialized 1:3 mentor-student ratio. Join StudyCubs to build confidence and leadership skills through personalized online oratory classes!
           </p>
           <div className="mt-5 hidden md:flex sm:hidden">
             <BookFreeTrialButton 

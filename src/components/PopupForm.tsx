@@ -56,34 +56,39 @@ export default function PopupForm({
     setLoading(true);
     trackActions.bookFreeTrial(formData.course, formData.name, formData.grade);
     try {
-      await fetch("/api/submit", {
+      const res = await fetch("/api/submit", {
         method: "POST",
         headers: {
           Accept: "application/json",
           "Content-Type": "application/json",
         },
         body: JSON.stringify(formData),
-        mode: "no-cors",
       });
 
-      setSubmitted(true);
-      setLoading(false);
+      if (res.ok) {
+        setSubmitted(true);
+        setLoading(false);
 
-      setTimeout(() => {
-        setSubmitted(false);
-        setFormData({
-          name: "",
-          email: "",
-          phone: "",
-          course: "",
-          grade: "",
-          confirm: false,
-        });
-        onClose();
-      }, 2000);
+        setTimeout(() => {
+          setSubmitted(false);
+          setFormData({
+            name: "",
+            email: "",
+            phone: "",
+            course: "",
+            grade: "",
+            confirm: false,
+          });
+          onClose();
+        }, 2000);
+      } else {
+        const errorData = await res.json();
+        alert(`Failed to submit: ${errorData.message || "Unknown error"}`);
+        setLoading(false);
+      }
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("Failed to submit form.");
+      alert("Failed to submit form. Please check your connection.");
       setLoading(false);
     }
   };

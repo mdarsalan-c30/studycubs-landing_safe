@@ -1,16 +1,5 @@
 import { StructureResolver } from 'sanity/desk'
-import { 
-  HomeIcon,
-  BookOpenIcon, 
-  BarChart3Icon, 
-  MessageCircleIcon, 
-  SettingsIcon,
-  NewspaperIcon,
-  UsersIcon, 
-  TagsIcon,
-  LayoutIcon,
-  FileTextIcon
-} from 'lucide-react'
+import { LayoutIcon } from 'lucide-react'
 
 
 export const structure: StructureResolver = (S) =>
@@ -20,72 +9,61 @@ export const structure: StructureResolver = (S) =>
       // SECTION 1: WEBSITE CONTENT
       S.listItem()
         .title('Site Overview')
-        .icon(HomeIcon)
-        .child(S.document().schemaType('stat').documentId('site-stats')), // Just an example of a pinned doc or similar
+        .child(S.document().schemaType('stat').documentId('site-stats')),
       
       S.divider(),
       
-      // GROUP: CORE CONTENT
-      S.listItem()
-        .title('Courses')
-        .icon(BookOpenIcon)
-        .child(S.documentTypeList('course').title('All Active Courses')),
-      
-      S.listItem()
-        .title('Success Numbers')
-        .icon(BarChart3Icon)
-        .child(S.documentTypeList('stat').title('Landing Page Stats')),
-      
-      S.listItem()
-        .title('Testimonials')
-        .icon(MessageCircleIcon)
-        .child(S.documentTypeList('testimonial').title('Student Reviews')),
+      // GROUP: CORE CONTENT (USING SHORTHANDS FOR BETTER STABILITY)
+      S.documentTypeListItem('course').title('All Active Courses'),
+      S.documentTypeListItem('stat').title('Landing Page Stats'),
+      S.documentTypeListItem('testimonial').title('Student Reviews'),
 
       S.divider(),
 
-      // GROUP: BLOG CMS
-      S.listItem()
-        .title('Blog Articles')
-        .icon(NewspaperIcon)
-        .child(S.documentTypeList('post').title('All Published Stories')),
-      
-      S.listItem()
-        .title('Authors')
-        .icon(UsersIcon)
-        .child(S.documentTypeList('author').title('Our Writing Team')),
-      
-      S.listItem()
-        .title('Categories')
-        .icon(TagsIcon)
-        .child(S.documentTypeList('category').title('Blog Topic Tags')),
+      // SECTION: SEO & LOCAL GROWTH
+      S.documentTypeListItem('cityCourseLanding').title('1. City-wise Content'),
+      S.documentTypeListItem('location').title('2. Target Cities'),
+      S.documentTypeListItem('seo').title('3. Global SEO Definitions'),
 
-      S.divider(),
-
-      // GROUP: LEGAL & POLICIES
       S.listItem()
-        .title('Legal Documents')
-        .icon(FileTextIcon)
+        .title('4. Published Landing Pages')
+        .icon(LayoutIcon)
         .child(
-          S.documentTypeList('legal')
-            .title('Legal Policies & Terms')
+          S.documentTypeList('cityCourseLanding')
+            .title('All Published URLs')
+            .child(documentId =>
+              S.document()
+                .documentId(documentId)
+                .schemaType('cityCourseLanding')
+            )
         ),
 
       S.divider(),
 
 
+      // GROUP: BLOG CMS
+      S.documentTypeListItem('post').title('All Published Stories'),
+      S.documentTypeListItem('author').title('Our Writing Team'),
+      S.documentTypeListItem('category').title('Blog Topic Tags'),
+
+      S.divider(),
+
+      // GROUP: LEGAL & POLICIES
+      S.documentTypeListItem('legal').title('Legal Policies & Terms'),
+
+      S.divider(),
+
       // GROUP: CONFIGURATION
       S.listItem()
         .title('Management')
-        .icon(SettingsIcon)
         .child(
           S.list()
             .title('System Configurations')
             .items([
               ...S.documentTypeListItems().filter(
-                (listItem) => !['post', 'author', 'category', 'course', 'stat', 'testimonial', 'legal'].includes(listItem.getId() || '')
+                (listItem) => !['post', 'author', 'category', 'course', 'stat', 'testimonial', 'legal', 'location', 'cityCourseLanding', 'seo'].includes(listItem.getId() || '')
               ),
             ])
         ),
 
     ])
-

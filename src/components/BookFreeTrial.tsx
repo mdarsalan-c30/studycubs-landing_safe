@@ -119,7 +119,7 @@ const BookFreeTrial = () => {
     trackActions.bookFreeTrial(payload.course, payload.name, payload.grade);
 
     try {
-      await fetch("/api/submit", {
+      const res = await fetch("/api/submit", {
         method: "POST",
         headers: {
           Accept: "application/json",
@@ -128,24 +128,30 @@ const BookFreeTrial = () => {
         body: JSON.stringify(payload),
       });
 
-      setSubmitted(true);
-      setLoading(false);
+      if (res.ok) {
+        setSubmitted(true);
+        setLoading(false);
 
-      setTimeout(() => {
-        setSubmitted(false);
-        setStep(1);
-        setChildName("");
-        setParentName("");
-        setEmail("");
-        setWhatsapp("");
-        setGrade(null);
-        setSelectedCourse(null);
-        setSelectedDate(null);
-        setSelectedTime(null);
-      }, 2000);
+        setTimeout(() => {
+          setSubmitted(false);
+          setStep(1);
+          setChildName("");
+          setParentName("");
+          setEmail("");
+          setWhatsapp("");
+          setGrade(null);
+          setSelectedCourse(null);
+          setSelectedDate(null);
+          setSelectedTime(null);
+        }, 2000);
+      } else {
+        const errorData = await res.json();
+        alert(`Failed to submit: ${errorData.message || "Unknown error"}`);
+        setLoading(false);
+      }
     } catch (error) {
       console.error("Error submitting form:", error);
-      alert("Failed to submit form.");
+      alert("Failed to submit form. Check your internet connection.");
       setLoading(false);
     }
   };

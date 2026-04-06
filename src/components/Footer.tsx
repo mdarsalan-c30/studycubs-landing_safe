@@ -14,17 +14,28 @@ import { IoIosArrowForward } from "react-icons/io";
 import { MdEmail } from "react-icons/md";
 
 import { sanityFetch } from "@/sanity/lib/fetch";
-import { LEGAL_DOCS_QUERY } from "@/sanity/lib/queries";
+import { CITY_LANDINGS_FOOTER_QUERY, LEGAL_DOCS_QUERY } from "@/sanity/lib/queries";
 
 const Footer = async () => {
-  const legalDocs = await sanityFetch<any[]>({
-    query: LEGAL_DOCS_QUERY,
-    tags: ["legal"],
-  });
+  const [legalDocs, cityLandings] = await Promise.all([
+    sanityFetch<any[]>({
+      query: LEGAL_DOCS_QUERY,
+      tags: ["legal"],
+    }),
+    sanityFetch<any[]>({
+      query: CITY_LANDINGS_FOOTER_QUERY,
+      tags: ["cityCourseLanding"],
+      revalidate: 0,
+    }),
+  ]);
+
+  console.log("Footer City Landings:", cityLandings?.length);
+
 
   return (
     <>
       <section className="relative w-full h-auto md:min-h-[600px] text-white overflow-hidden pb-12">
+
         {/* Background Image */}
         <Image
           src={HeroBG}
@@ -166,29 +177,31 @@ const Footer = async () => {
 
 
             <div>
-              <h3 className="text-xl font-batangas font-bold mb-6 text-[#FFBC36]">Join the Tribe</h3>
-              <p className="text-[13px] text-gray-300 mb-4">
-                Get updates on **Public Speaking Masterclasses** and student highlights.
-              </p>
-              <div className="bg-white/10 rounded-lg p-1 flex items-center gap-2 border border-white/20 focus-within:border-[#0097B2] transition-all">
-                <input
-                  type="email"
-                  placeholder="Your Email"
-                  className="bg-transparent outline-none text-white text-[14px] px-3 py-2 flex-grow"
-                  suppressHydrationWarning
-                />
-                <button 
-                  className="bg-[#0097B2] px-4 py-2 rounded-md text-[12px] font-bold text-white hover:bg-[#00869e] transition-colors"
-                  suppressHydrationWarning
-                >
-                  SUBSCRIBE
-                </button>
+              <h3 className="text-xl font-batangas font-bold mb-6 text-[#FFBC36]">Our Locations</h3>
+              <ul className="space-y-4">
+                {cityLandings && cityLandings.length > 0 ? (
+                  cityLandings.map((item, idx) => (
+                    <li key={idx}>
+                      <Link 
+                        href={`/courses/${item.courseSlug}/${item.locationSlug}`}
+                        className="text-[14px] text-gray-200 hover:text-[#0097B2] flex items-center gap-2 group transition-colors"
+                      >
+                        <IoIosArrowForward className="group-hover:translate-x-1 transition-transform" />
+                        {item.courseTitle} in {item.locationName}
+                      </Link>
+                    </li>
+                  ))
+                ) : (
+                  <p className="text-[12px] text-gray-400 italic">Coming soon to more cities!</p>
+                )}
+              </ul>
+              <div className="mt-8">
+                 <p className="text-[10px] text-gray-400">
+                  StudyCubs: India&apos;s Best <strong className="text-gray-300">Public Speaking Classes</strong> available in leading cities.
+                </p>
               </div>
-              <p className="text-[10px] mt-4 text-gray-400">
-                StudyCubs: India&apos;s Best <strong className="text-gray-300">Public Speaking Classes (Class 3rd to 10th)</strong>.
-              </p>
-
             </div>
+
           </div>
         </div>
       </section>

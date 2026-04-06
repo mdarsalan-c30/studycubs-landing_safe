@@ -1,12 +1,15 @@
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
+  const baseUrl = "https://studycubs.com";
+
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: [],
+      disallow: ["/admin/", "/api/", "/debug-sanity/"],
     },
-    sitemap: "https://Studycubs.com/sitemap.xml",
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }
+

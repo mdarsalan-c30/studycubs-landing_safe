@@ -1,9 +1,9 @@
 import InternalPage from "@/components/InternalPage";
 import React from "react";
-import Oratory from "../../assets/images/boyMic.webp";
-import HeroBG from "../../assets/images/HeroBG2.webp";
-import Mobile from "../../assets/images/mobile.webp";
-import Performance from "../../assets/images/academics.webp";
+import Oratory from "@/assets/images/boyMic.webp";
+import HeroBG from "@/assets/images/HeroBG2.webp";
+import Mobile from "@/assets/images/mobile.webp";
+import Performance from "@/assets/images/academics.webp";
 
 import { PUBLIC_SPEAKING_TESTIMONIALS } from "@/constants/testimonials";
 import { PUBLIC_SPEAKING_STATS } from "@/constants/statsData";

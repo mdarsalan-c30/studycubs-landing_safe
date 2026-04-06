@@ -62,12 +62,12 @@ const TopCourses = ({ initialCourses }: TopCoursesProps) => {
           price: c.price,
           image: c.imageUrl || BoyMic,
           grade: c.grades,
-          path: `/public-speaking-level-${c.level}`,
+          path: `/courses/${c.slug}`,
         }))
       : DEFAULT_COURSES
   );
   // const [loading, setLoading] = React.useState(!initialCourses);
-
+ 
   React.useEffect(() => {
     if (initialCourses && initialCourses.length > 0) {
       const mapped = initialCourses.map((c: any) => ({
@@ -77,8 +77,9 @@ const TopCourses = ({ initialCourses }: TopCoursesProps) => {
         price: c.price,
         image: c.imageUrl || BoyMic,
         grade: c.grades,
-        path: `/public-speaking-level-${c.level}`,
+        path: `/courses/${c.slug}`,
       }));
+
       setCourses(mapped);
       // setLoading(false);
     }

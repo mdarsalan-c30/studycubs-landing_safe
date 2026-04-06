@@ -1,5 +1,5 @@
 import {defineField, defineType} from 'sanity'
-import {BookOpenIcon, InfoIcon, ListIcon, DollarSignIcon} from 'lucide-react'
+import {BookOpenIcon, InfoIcon, ListIcon, DollarSignIcon, SearchIcon} from 'lucide-react'
 
 export const courseType = defineType({
   name: 'course',
@@ -17,6 +17,11 @@ export const courseType = defineType({
       name: 'details',
       title: 'Course Details',
       icon: ListIcon,
+    },
+    {
+      name: 'seo',
+      title: 'SEO & Search',
+      icon: SearchIcon,
     },
     {
       name: 'pricing',
@@ -38,6 +43,12 @@ export const courseType = defineType({
       group: 'basic',
       options: {source: 'title'},
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'seo',
+      type: 'seo',
+      group: 'seo',
+      title: 'SEO Settings',
     }),
     defineField({
       name: 'image',
@@ -63,21 +74,105 @@ export const courseType = defineType({
       name: 'description',
       type: 'text',
       group: 'details',
-      description: 'Brief overview of the course content',
+      description: 'Brief overview (160 chars) for the card and initial summary.',
+    }),
+    defineField({
+      name: 'body',
+      type: 'array',
+      group: 'details',
+      title: 'Long-form Course Content',
+      description: 'The main content for the course landing page (1500+ words recommended for SEO).',
+      of: [
+        {
+          type: 'block',
+          styles: [
+            {title: 'Normal', value: 'normal'},
+            {title: 'H2', value: 'h2'},
+            {title: 'H3', value: 'h3'},
+            {title: 'H4', value: 'h4'},
+            {title: 'Quote', value: 'blockquote'},
+          ],
+        },
+        { type: 'image' }
+      ],
     }),
     defineField({
       name: 'features',
       type: 'array',
       group: 'details',
       of: [{type: 'string'}],
-      title: 'Curriculum Features',
+      title: 'Quick Features',
       description: 'Bullet points of what students will learn',
+    }),
+    defineField({
+      name: 'faqs',
+      type: 'array',
+      group: 'details',
+      title: 'Course FAQs',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            { name: 'question', type: 'string' },
+            { name: 'answer', type: 'text' },
+          ],
+        },
+      ],
+    }),
+    defineField({
+      name: 'heroIcon',
+      type: 'image',
+      group: 'details',
+      title: 'Hero Boy/Character Image',
+      options: {hotspot: true},
+    }),
+    defineField({
+      name: 'heroBgColor',
+      type: 'string',
+      group: 'details',
+      title: 'Hero Background Color (Tailwind class)',
+      description: 'e.g. bg-[#FFBC36] or bg-[#0097B2]',
+      initialValue: 'bg-[#FFBC36]',
+    }),
+    defineField({
+      name: 'detailedFeatures',
+      type: 'array',
+      group: 'details',
+      title: 'Detailed UI Feature Blocks',
+      description: 'The two large color blocks with lists and images seen on the original pages.',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            { name: 'title', type: 'string', title: 'Feature Title' },
+            { name: 'iconBg', type: 'string', title: 'Icon/Header Background Color (Tailwind class)' },
+            { name: 'points', type: 'array', title: 'Feature Points', of: [{type: 'string'}] },
+            { name: 'btnColor', type: 'string', title: 'Button Color (Tailwind class)' },
+            { name: 'arrowColor', type: 'string', title: 'Arrow Background Color (Tailwind class)' },
+            { name: 'image', type: 'image', title: 'Block Image', options: {hotspot: true} },
+          ],
+        },
+      ],
+    }),
+    defineField({
+      name: 'syllabus',
+      type: 'file',
+      group: 'details',
+      title: 'Downloadable Syllabus (PDF)',
+    }),
+
+    defineField({
+      name: 'salaryInsights',
+      type: 'text',
+      group: 'details',
+      title: 'Salary & Career Insights',
+      description: 'Explain the market value of this skill (e.g. For Data Science).',
     }),
     defineField({
       name: 'price',
       type: 'number',
       group: 'pricing',
-      title: 'Monthly Fee (PKR/USD)',
+      title: 'Monthly Fee (PKR/USD/INR)',
       initialValue: 3000,
     }),
     defineField({
@@ -103,4 +198,5 @@ export const courseType = defineType({
     }),
   ],
 })
+
 

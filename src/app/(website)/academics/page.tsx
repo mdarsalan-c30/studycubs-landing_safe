@@ -1,10 +1,10 @@
 import InternalPage from "@/components/InternalPage";
 import React from "react";
-import Boy from "../../assets/images/academics_boy.png"; // Replace with your relevant hero image
-import HeroBG from "../../assets/images/greenBG.webp";
-import Teaching from "../../assets/images/teaching.webp";
-import Writing from "../../assets/images/writing.webp";
-import Mobile from "../../assets/images/mobile.webp";
+import Boy from "@/assets/images/academics_boy.png"; // Replace with your relevant hero image
+import HeroBG from "@/assets/images/greenBG.webp";
+import Teaching from "@/assets/images/teaching.webp";
+import Writing from "@/assets/images/writing.webp";
+import Mobile from "@/assets/images/mobile.webp";
 
 import { ACADEMICS_TESTIMONIALS } from "@/constants/testimonials";
 import { ACADEMICS_STATS } from "@/constants/statsData";
