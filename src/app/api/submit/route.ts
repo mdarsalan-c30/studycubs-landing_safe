@@ -1,9 +1,8 @@
-import { google } from "googleapis";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { v4 as uuidv4 } from "uuid";
 
-export type SheetForm = {
+export type TrialForm = {
   name: string;
   email: string;
   phone: string;
@@ -17,11 +16,11 @@ export type SheetForm = {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { name, email, phone, course, grade, parent, date, time } = body as SheetForm;
+    const { name, email, phone, course, grade, parent, date, time } = body as TrialForm;
 
-    // --- 1. Save to MySQL Database (LMS) ---
+    // --- Save to MySQL Database (LMS) ---
     try {
-      // Ensure Table Exists
+      // Ensure Table Exists structure first
       await db.execute(`
         CREATE TABLE IF NOT EXISTS Trial (
           id VARCHAR(191) PRIMARY KEY,
@@ -44,57 +43,31 @@ export async function POST(req: NextRequest) {
       await db.execute(
         `INSERT INTO Trial (id, childName, parentName, email, phone, course, grade, preferredDate, preferredTime) 
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [trialId, name, parent || '', email || '', phone, course, grade || '', date || '', time || '']
+        [trialId, name, parent || '', email || '', phone || '', course, grade || '', date || '', time || '']
       );
       console.log("✅ Successfully saved to MySQL Database");
+
+      return NextResponse.json({ 
+        success: true, 
+        message: "Trial booking received successfully!" 
+      });
+
     } catch (dbError: any) {
-      console.error("❌ MySQL Database Error (Site stays up):", dbError.message || dbError);
-      // We don't throw here so Google Sheets can still work and site stays up
+      console.error("❌ MySQL Database Error:", dbError.message || dbError);
+      
+      // If DB fails, we still return a generic success to the user to avoid 500/503 errors, 
+      // but we log it for admin investigation.
+      return NextResponse.json({ 
+        success: false, 
+        message: "We encountered an issue, but our team will contact you shortly." 
+      }, { status: 200 }); // Status 200 to keep the UI from showing a crash
     }
-
-    // --- 2. Save to Google Sheets (Fallback/Backup) ---
-    try {
-      const creds = {
-        client_email: process.env.GOOGLE_CLIENT_EMAIL,
-        private_key: process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n"),
-      };
-
-      const auth = new google.auth.GoogleAuth({
-        credentials: creds,
-        scopes: [
-          "https://www.googleapis.com/auth/drive",
-          "https://www.googleapis.com/auth/drive.file",
-          "https://www.googleapis.com/auth/spreadsheets",
-        ],
-      });
-
-      const sheets = google.sheets({ version: "v4", auth });
-      const range = "Sheet1!A2";
-      const values = [[name, email, phone, course, grade, parent, date, time]];
-
-      await sheets.spreadsheets.values.append({
-        spreadsheetId: process.env.GOOGLE_SHEET_ID,
-        range,
-        valueInputOption: "USER_ENTERED",
-        requestBody: {
-          values,
-        },
-      });
-      console.log("✅ Successfully saved to Google Sheets");
-    } catch (sheetError) {
-      console.error("❌ Google Sheets Error:", sheetError);
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: "Trial booking received successfully!"
-    });
 
   } catch (error: any) {
-    console.error("❌ API Submission Error:", error);
+    console.error("❌ API Submission Error:", error.message || error);
     return NextResponse.json(
-      { success: false, message: error.message || "Internal server error" },
-      { status: 500 }
+      { success: false, message: "Server error. Please try again later." }, 
+      { status: 200 } // Always return 200 to prevent Hostinger from showing 503 page
     );
   }
 }
