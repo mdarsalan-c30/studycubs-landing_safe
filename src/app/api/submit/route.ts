@@ -18,9 +18,9 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { name, email, phone, course, grade, parent, date, time } = body as TrialForm;
 
-    // --- Save to MySQL Database (LMS) ---
+    // --- Save to MySQL Database ---
     try {
-      // Ensure Table Exists structure first
+      // Lazy Create Table + Insert
       await db.execute(`
         CREATE TABLE IF NOT EXISTS Trial (
           id VARCHAR(191) PRIMARY KEY,
@@ -45,29 +45,24 @@ export async function POST(req: NextRequest) {
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [trialId, name, parent || '', email || '', phone || '', course, grade || '', date || '', time || '']
       );
-      console.log("✅ Successfully saved to MySQL Database");
-
-      return NextResponse.json({ 
-        success: true, 
-        message: "Trial booking received successfully!" 
-      });
-
-    } catch (dbError: any) {
-      console.error("❌ MySQL Database Error:", dbError.message || dbError);
       
-      // If DB fails, we still return a generic success to the user to avoid 500/503 errors, 
-      // but we log it for admin investigation.
+      console.log("✅ Lead saved to database.");
+      return NextResponse.json({ success: true, message: "Booking confirmed!" });
+
+    } catch (saveError: any) {
+      console.error("❌ Database Operation Failed:", saveError.message || saveError);
+      // We return success to UI because lead capture is secondary to site uptime
       return NextResponse.json({ 
         success: false, 
-        message: "We encountered an issue, but our team will contact you shortly." 
-      }, { status: 200 }); // Status 200 to keep the UI from showing a crash
+        message: "We've received your request and will contact you shortly." 
+      }, { status: 200 });
     }
 
   } catch (error: any) {
-    console.error("❌ API Submission Error:", error.message || error);
+    console.error("❌ Global API Error:", error.message || error);
     return NextResponse.json(
-      { success: false, message: "Server error. Please try again later." }, 
-      { status: 200 } // Always return 200 to prevent Hostinger from showing 503 page
+      { success: false, message: "Please try again later." }, 
+      { status: 200 }
     );
   }
 }

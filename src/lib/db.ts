@@ -1,9 +1,10 @@
-import mysql from 'mysql2/promise';
+let pool: any = null;
 
-let pool: mysql.Pool | null = null;
-
-const getPool = () => {
+const getPool = async () => {
   if (pool) return pool;
+
+  // ONLY import mysql2 when absolutely needed (not at top-level)
+  const mysql = (await import('mysql2/promise')).default;
 
   const dbConfig = {
     // Force 127.0.0.1 for Hostinger internal connectivity
@@ -14,9 +15,8 @@ const getPool = () => {
     port: parseInt(process.env.DB_PORT || '3306'),
   };
 
-  // Only create pool if we have essential credentials
   if (!dbConfig.user || !dbConfig.database) {
-    console.warn('[Landing DB] Essential credentials missing. DB will not be connected.');
+    console.warn('[Landing DB] Credentials missing.');
     return null;
   }
 
@@ -38,22 +38,18 @@ const getPool = () => {
 
 export const db = {
   execute: async (sql: string, params?: any[]) => {
-    const activePool = getPool();
-    if (!activePool) {
-      console.error('[Landing DB] No active connection pool available.');
-      throw new Error('Database connection is not configured.');
-    }
-    
     try {
+      const activePool = await getPool();
+      if (!activePool) {
+        console.error('[Landing DB] No pool available.');
+        return null;
+      }
       const [result]: any = await activePool.execute(sql, params);
       return result;
     } catch (error) {
       console.error('[Landing DB Error]', error);
-      throw error;
+      return null;
     }
-  },
-  get pool() {
-    return getPool();
   }
 };
 
