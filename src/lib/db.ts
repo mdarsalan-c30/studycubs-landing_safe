@@ -1,7 +1,8 @@
 import mysql from 'mysql2/promise';
 
 const dbConfig = {
-  host: process.env.DB_HOST || '127.0.0.1',
+  // Use 127.0.0.1 for Hostinger internal connectivity
+  host: process.env.DB_HOST === 'studycubs.com' ? '127.0.0.1' : (process.env.DB_HOST || '127.0.0.1'),
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,

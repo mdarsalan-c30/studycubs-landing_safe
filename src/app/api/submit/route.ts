@@ -21,6 +21,25 @@ export async function POST(req: NextRequest) {
 
     // --- 1. Save to MySQL Database (LMS) ---
     try {
+      // Ensure Table Exists
+      await db.execute(`
+        CREATE TABLE IF NOT EXISTS Trial (
+          id VARCHAR(191) PRIMARY KEY,
+          childName VARCHAR(191) NOT NULL,
+          parentName VARCHAR(191),
+          email VARCHAR(191),
+          phone VARCHAR(191) NOT NULL,
+          course VARCHAR(191) NOT NULL,
+          grade VARCHAR(191),
+          preferredDate VARCHAR(191),
+          preferredTime VARCHAR(191),
+          status ENUM('NEW', 'CONTACTED', 'NOT_ANSWERED', 'RING_BELL', 'FOLLOW_UP_1', 'FOLLOW_UP_2', 'CONVERTED') DEFAULT 'NEW',
+          notes TEXT,
+          createdAt DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3),
+          updatedAt DATETIME(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)
+        )
+      `);
+
       const trialId = `trial_${uuidv4()}`;
       await db.execute(
         `INSERT INTO Trial (id, childName, parentName, email, phone, course, grade, preferredDate, preferredTime) 
