@@ -47,9 +47,9 @@ export async function POST(req: NextRequest) {
         [trialId, name, parent || '', email || '', phone, course, grade || '', date || '', time || '']
       );
       console.log("✅ Successfully saved to MySQL Database");
-    } catch (dbError) {
-      console.error("❌ MySQL Database Error:", dbError);
-      // We don't throw here so Google Sheets can still work
+    } catch (dbError: any) {
+      console.error("❌ MySQL Database Error (Site stays up):", dbError.message || dbError);
+      // We don't throw here so Google Sheets can still work and site stays up
     }
 
     // --- 2. Save to Google Sheets (Fallback/Backup) ---
@@ -85,15 +85,15 @@ export async function POST(req: NextRequest) {
       console.error("❌ Google Sheets Error:", sheetError);
     }
 
-    return NextResponse.json({ 
-      success: true, 
-      message: "Trial booking received successfully!" 
+    return NextResponse.json({
+      success: true,
+      message: "Trial booking received successfully!"
     });
 
   } catch (error: any) {
     console.error("❌ API Submission Error:", error);
     return NextResponse.json(
-      { success: false, message: error.message || "Internal server error" }, 
+      { success: false, message: error.message || "Internal server error" },
       { status: 500 }
     );
   }
