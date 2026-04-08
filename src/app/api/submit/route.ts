@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
 
     // --- Primary Storage: Firebase Firestore (100% Stable & Crash-free) ---
     try {
-      await addDoc(collection(firestore, "trials"), {
+      const leadData = {
         childName: name || "",
         parentName: parent || "",
         email: email || "",
@@ -21,8 +21,21 @@ export async function POST(req: NextRequest) {
         preferredTime: time || "",
         source: "Landing Page",
         createdAt: serverTimestamp()
-      });
+      };
+
+      await addDoc(collection(firestore, "trials"), leadData);
       console.log("✅ Lead captured successfully in Firebase Firestore.");
+
+      // --- NEW: Secondary Storage: Google Sheets Webhook ---
+      const SHEET_URL = "https://script.google.com/macros/s/AKfycbw7VH2WqzbiFtfKBFVuGuzvhkNcefugto3G7zoKi6C87fpCymzgo8nt7HdRFdcFFh_kew/exec";
+      fetch(SHEET_URL, {
+        method: "POST",
+        mode: "no-cors", // Required for Google Apps Script web apps
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(leadData)
+      }).then(() => console.log("✅ Lead pushed to Google Sheets."))
+        .catch(err => console.error("❌ Google Sheets Push Failed:", err.message));
+
     } catch (firebaseError: any) {
       console.error("❌ Firebase Capture Failed:", firebaseError.message || firebaseError);
       // We don't crash here; we proceed to catch-all fallback
